@@ -75,16 +75,24 @@ into the backend container, so `docker compose down` never loses data.
 
 ## Configuration (env)
 
-| Variable      | Default                         | Purpose                    |
-| ------------- | -------------------------------- | --------------------------- |
-| `DATABASE_URL`| `sqlite:///<repo>/data/shio.db` | SQLAlchemy URL               |
-| `SHIO_PORT`   | `3001`                          | Host port (docker compose)   |
+| Variable               | Default                          | Purpose                                                |
+| ---------------------- | --------------------------------- | ------------------------------------------------------- |
+| `DATABASE_URL`         | `sqlite:///<repo>/data/shio.db`   | SQLAlchemy URL                                           |
+| `SHIO_PORT`            | `3001`                            | Host port (docker compose)                               |
+| `GOOGLE_CLIENT_ID`     | —                                 | Google OAuth client (Cloud project, Calendar API on)     |
+| `GOOGLE_CLIENT_SECRET` | —                                 | Google OAuth client secret                               |
+| `OAUTH_REDIRECT_URL`   | —                                 | Must exactly match the redirect URI in the OAuth client  |
+| `SESSION_SECRET`       | —                                 | Signs session cookies and OAuth `state` (itsdangerous)   |
+| `TOKEN_ENCRYPTION_KEY` | —                                 | Fernet key; encrypts Google refresh tokens at rest       |
+| `APP_BASE_URL`         | `http://localhost:5173`          | Redirect target after login; base for invite links        |
 
-Later milestones add Google OAuth / Calendar env vars (`GOOGLE_CLIENT_ID`,
-`GOOGLE_CLIENT_SECRET`, `OAUTH_REDIRECT_URL`, `SESSION_SECRET`,
-`TOKEN_ENCRYPTION_KEY`, `APP_BASE_URL`) — see `DESIGN.md` §10.
+Without the Google/session vars set, everything except sign-in works; hitting
+`/api/auth/google/login` returns a clean `503` rather than crashing.
 
 ## Milestones
 
-See `DESIGN.md` §13. Current status: **M1 — Scaffold** (this repo). Health endpoint,
-OpenAPI → TS type generation, and the dev/build/Docker pipeline all work end-to-end.
+See `DESIGN.md` §13. Current status: **M2 — Auth & household**. Google Sign-In
+(session cookie, encrypted refresh token), automatic household creation for the
+first user, and partner invites (create → accept, tied through the OAuth
+`state` param) are all implemented and tested (mocking the Google calls — no
+real network access needed to run the suite).
